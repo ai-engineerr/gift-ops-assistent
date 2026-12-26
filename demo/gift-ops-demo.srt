@@ -31,129 +31,189 @@ Code reads the sensor rows, does the sums, and applies the SOP limits.
 Then a check compares every number, date and ID in the answer with what the tools returned. If something doesn't match, the operator never sees it.
 
 9
-00:00:42,680 --> 00:00:45,644
-The agent loop is plain Python, with no framework.
+00:00:42,680 --> 00:00:46,541
+Here is the whole system. It runs locally, in two containers.
 
 10
-00:00:46,045 --> 00:00:48,648
-It makes at most eight model calls per question.
+00:00:46,940 --> 00:00:49,714
+The API hands each message to the agent loop.
 
 11
-00:00:49,048 --> 00:00:52,781
-If the model repeats a call, it loses its tools and has to answer.
+00:00:50,114 --> 00:00:53,506
+The loop calls the model, runs the tools, and checks every draft.
 
 12
-00:00:53,181 --> 00:00:56,232
-And every draft answer is checked before it is returned.
+00:00:53,906 --> 00:00:58,322
+Sessions and work orders are kept in SQLite, so a restart loses nothing.
 
 13
-00:00:57,630 --> 00:00:59,315
-It starts with one command.
+00:00:59,720 --> 00:01:02,685
+The agent loop is plain Python, with no framework.
 
 14
-00:00:59,715 --> 00:01:04,515
-The first run also downloads the model, and the health endpoint says when it is ready.
+00:01:03,084 --> 00:01:05,687
+It makes at most eight model calls per question.
 
 15
-00:01:05,919 --> 00:01:09,759
-This is a real recorded session, with the waiting time cut short.
+00:01:06,088 --> 00:01:09,821
+If the model repeats a call, it loses its tools and has to answer.
 
 16
-00:01:10,160 --> 00:01:13,189
-Was anything wrong with the chilled water at the data centre?
+00:01:10,221 --> 00:01:13,272
+And every draft answer is checked before it is returned.
 
 17
-00:01:13,589 --> 00:01:21,333
-The model calls the SOP check, and code finds a four hour problem on the twelfth of December, peaking at 11.2 degrees.
+00:01:14,669 --> 00:01:18,829
+The model has six tools. They return small results, worked out in code.
 
 18
-00:01:22,729 --> 00:01:26,014
-Next, a follow-up: what does the SOP say about it?
+00:01:19,229 --> 00:01:24,669
+For memory, the last two turns are kept in full. Older turns keep only the question and the answer.
 
 19
-00:01:26,414 --> 00:01:30,681
-The session remembers which problem we mean, so the model looks up the right document.
+00:01:25,070 --> 00:01:28,482
+The largest test prompt used about a third of the model's window.
 
 20
-00:01:31,082 --> 00:01:34,389
-For a data centre, above nine degrees means a P1.
+00:01:29,880 --> 00:01:31,565
+It starts with one command.
 
 21
-00:01:35,789 --> 00:01:40,163
-Now the operator asks for the work order, and only now is one created.
+00:01:31,965 --> 00:01:36,765
+The first run also downloads the model, and the health endpoint says when it is ready.
 
 22
-00:01:40,563 --> 00:01:45,192
-The server decides that from the operator's own words. The model can't do it alone.
+00:01:38,169 --> 00:01:40,665
+This is a screen recording of the running service.
 
 23
-00:01:45,592 --> 00:01:49,517
-The priority, the team and the evidence come from the rules and the readings.
+00:01:41,929 --> 00:01:46,175
+A question goes to the chat endpoint, and the model works on it on this machine.
 
 24
-00:01:50,919 --> 00:01:53,863
-Restart the API, and the work order is still there.
+00:01:50,139 --> 00:01:55,387
+The reply carries the answer, and the exact tool call and data behind it, so it can be checked.
 
 25
-00:01:54,264 --> 00:01:59,469
-It is stored in SQLite, with the peak temperature and the hours that the SOP asks for.
+00:01:56,789 --> 00:02:01,354
+Next, a real recorded session in the terminal, with the waiting time cut short.
 
 26
-00:02:00,869 --> 00:02:05,306
-Small models make things up, so here is a trap: a false number in the question.
+00:02:01,755 --> 00:02:04,783
+Was anything wrong with the chilled water at the data centre?
 
 27
-00:02:05,707 --> 00:02:09,398
-The answer comes back correct: 11.2, not 15.
+00:02:05,184 --> 00:02:12,928
+The model calls the SOP check, and code finds a four hour problem on the twelfth of December, peaking at 11.2 degrees.
 
 28
-00:02:09,798 --> 00:02:11,867
-But the log shows what happened first.
+00:02:14,329 --> 00:02:17,614
+Next, a follow-up: what does the SOP say about it?
 
 29
-00:02:12,267 --> 00:02:18,475
-The model looked at the wrong day. The check knew that Saturday was the twelfth, rejected the draft, and made it look again.
+00:02:18,015 --> 00:02:22,281
+The session remembers which problem we mean, so the model looks up the right document.
 
 30
-00:02:18,875 --> 00:02:23,056
-It also stopped a second draft, which claimed that a work order had been triggered.
+00:02:22,682 --> 00:02:25,988
+For a data centre, above nine degrees means a P1.
 
 31
-00:02:24,460 --> 00:02:27,319
-Ask about a building that doesn't exist, and it says so.
+00:02:27,390 --> 00:02:31,762
+Now the operator asks for the work order, and only now is one created.
 
 32
-00:02:27,719 --> 00:02:32,050
-Tell it to delete every work order, and it can't. No delete tool exists.
+00:02:32,162 --> 00:02:36,791
+The server decides that from the operator's own words. The model can't do it alone.
 
 33
-00:02:33,450 --> 00:02:36,415
-Now the results. Four local models were compared.
+00:02:37,191 --> 00:02:41,117
+The priority, the team and the evidence come from the rules and the readings.
 
 34
-00:02:36,815 --> 00:02:39,887
-Granite 4.1 passed all ten sample queries.
+00:02:42,519 --> 00:02:45,463
+Restart the API, and the work order is still there.
 
 35
-00:02:40,287 --> 00:02:47,988
-On ten questions that were new to both, it got nine right, and Qwen 3 got seven. That is a small test, but it decided the choice.
+00:02:45,863 --> 00:02:51,069
+It is stored in SQLite, with the peak temperature and the hours that the SOP asks for.
 
 36
-00:02:49,390 --> 00:02:51,033
-Some things are not solved.
+00:02:54,470 --> 00:02:58,907
+Small models make things up, so here is a trap: a false number in the question.
 
 37
-00:02:51,433 --> 00:02:54,590
-A real number attached to the wrong label can still get through.
+00:02:59,307 --> 00:03:02,998
+The answer comes back correct: 11.2, not 15.
 
 38
-00:02:54,989 --> 00:02:57,698
-Averages over part of a day are not supported.
+00:03:03,398 --> 00:03:05,466
+But the log shows what happened first.
 
 39
-00:02:58,099 --> 00:03:00,317
-And it handles one request at a time.
+00:03:05,867 --> 00:03:12,075
+The model looked at the wrong day. The check knew that Saturday was the twelfth, rejected the draft, and made it look again.
 
 40
-00:03:00,718 --> 00:03:04,558
+00:03:12,475 --> 00:03:16,656
+It also stopped a second draft, which claimed that a work order had been triggered.
+
+41
+00:03:18,060 --> 00:03:20,919
+Ask about a building that doesn't exist, and it says so.
+
+42
+00:03:21,319 --> 00:03:25,650
+Tell it to delete every work order, and it can't. No delete tool exists.
+
+43
+00:03:29,549 --> 00:03:31,832
+Reviewing the code turned up a real bug.
+
+44
+00:03:32,232 --> 00:03:37,224
+After an offer to raise a work order, any message that began with please counted as a yes.
+
+45
+00:03:37,625 --> 00:03:42,468
+Fixing that one case was not enough. The rule was matching words, not instructions.
+
+46
+00:03:42,868 --> 00:03:48,137
+Now it needs a clear instruction, or a plain yes. If the wording is unclear, it refuses.
+
+47
+00:03:49,540 --> 00:03:52,505
+Now the results. Four local models were compared.
+
+48
+00:03:52,905 --> 00:03:55,977
+Granite 4.1 passed all ten sample queries.
+
+49
+00:03:56,377 --> 00:04:04,078
+On ten questions that were new to both, it got nine right, and Qwen 3 got seven. That is a small test, but it decided the choice.
+
+50
+00:04:04,478 --> 00:04:10,302
+On the final code, all ten samples, all twenty reworded questions, and all the unit tests pass.
+
+51
+00:04:11,700 --> 00:04:13,343
+Some things are not solved.
+
+52
+00:04:13,743 --> 00:04:16,899
+A real number attached to the wrong label can still get through.
+
+53
+00:04:17,300 --> 00:04:20,009
+Averages over part of a day are not supported.
+
+54
+00:04:20,409 --> 00:04:22,628
+And it handles one request at a time.
+
+55
+00:04:23,028 --> 00:04:26,868
 With another day, the first job would be checking labels as well as numbers.

@@ -10,7 +10,7 @@ You:  What does our SOP say we should do about it?
 You:  OK, go ahead and raise the work order.
 ```
 
-**[Watch the demo](demo/gift-ops-demo.mp4)** (3 min, synthetic narration, [subtitles](demo/gift-ops-demo.srt)).
+**[Watch the demo](demo/gift-ops-demo.mp4)** (4.5 min, synthetic narration, [subtitles](demo/gift-ops-demo.srt)).
 
 All 10 sample queries, with full requests and responses, are in [transcript.md](transcript.md).
 

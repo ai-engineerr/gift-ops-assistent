@@ -11,8 +11,9 @@ All on 26 December 2026, IST. The build was done in one Claude Code session; tim
 | 16:25 to 16:51 | 26 min | Switched to Granite 4.1 3B, fixed what its answers showed, final container runs, transcript, README |
 | 17:33 to 17:51 | 18 min | Demo video. Recording it exposed one more bug, the "SOP-defined" one below; fixed it and reran the transcript |
 | 17:55 to 18:04 | 9 min | Found and fixed a hole in work-order consent, reran all questions, drew the architecture diagram |
+| 18:06 to 18:14 | 8 min | Updated the demo video: screen recording, architecture, tools and memory, the consent bug, final results |
 
-**Total: 2 h 20 min** of session time. Work done outside the session is not included.
+**Total: 2 h 28 min** of session time. Work done outside the session is not included.
 
 Much of the middle was waiting for model downloads and CPU inference.
 
