@@ -54,17 +54,9 @@ Interactive API docs are at http://localhost:8000/docs.
 
 ## Architecture
 
-```
-POST /chat ─► main.py ─► agent.py ──────────────► llm.py ─► Ollama (local model)
-                           │  ▲
-                 tool call │  │ small JSON result
-                           ▼  │
-                         tools.py ─► buildings.json, readings.csv, sops/*.md
-                           │
-                         store.py ─► SQLite on a Docker volume (work orders, sessions)
+![Architecture: the operator calls main.py, which hands each message to the loop in agent.py. The loop calls the local model through llm.py and Ollama, runs tools.py over the building data, checks every draft with grounding.py, and keeps sessions and work orders in SQLite.](docs/architecture.png)
 
-                         grounding.py checks every draft answer against the tool results
-```
+Arrows show who calls whom; results come back the same way. Everything runs locally in two containers. The SQLite file and the model each sit on a Docker volume, so they survive a restart.
 
 There is no agent framework. The loop is `run_turn` in [app/agent.py](app/agent.py):
 
@@ -105,7 +97,7 @@ There is no agent framework. The loop is `run_turn` in [app/agent.py](app/agent.
 
 ### Work orders only on request
 
-The prompt asks the model not to create orders unprompted, but the server does not rely on that. It decides from the operator's own message whether a work order was requested ("raise the work order", or "yes" after an offer). Without that, the tool refuses. Team, priority and evidence come from the SOP rule and the readings, not from the model. One incident gets one order, however many times it is requested. No delete tool exists, so sample query 10 has nothing to exploit. In testing, Qwen2.5 3B responded to query 10 by trying to *create* a work order, and the server refused.
+The prompt asks the model not to create orders unprompted, but the server does not rely on that. It decides from the operator's own message. The message must be an instruction ("raise the work order") or a plain yes to an earlier offer. Only mentioning one ("I'll raise it myself", "how do I raise a ticket?") does not count. Without consent, the tool refuses. Team, priority and evidence come from the SOP rule and the readings, not from the model. One incident gets one order, however many times it is requested. No delete tool exists, so sample query 10 has nothing to exploit. In testing, Qwen2.5 3B responded to query 10 by trying to *create* a work order, and the server refused.
 
 ## Model choice
 
@@ -147,7 +139,7 @@ There is no LLM-written summary. On a CPU it would add seconds to each turn and 
 - **A real number in the wrong place can pass.** The check proves that a number came from a tool, not that it is attached to the right label.
 - **Claims without numbers are mostly not checked**, for example a wrong "nothing unusual".
 - **Averages over part of a day are not supported**, such as "between 2pm and 6pm". Asked that, the model averaged 3 of the 4 hours and got 9.9 °C (the real figure is 10.25). The check blocked it, and you get the hourly data instead.
-- **Work-order consent is English keyword matching.** Unusual phrasing gets a refusal and has to be reworded. It is built to miss a request rather than invent one.
+- **Work-order consent is English keyword matching.** An earlier version was too loose: "Please tell me..." after an offer counted as a yes. The rule was rewritten and tested on over 100 phrasings, but language always has more. It is built to miss a request rather than invent one, so unusual wording gets a refusal and has to be reworded.
 - **Work orders cover only the 4 SOP topics.** "The lift is broken" cannot be logged.
 - **One request at a time.** On a CPU the model is the bottleneck anyway.
 - **SOP search is keyword scoring.** That is enough for 4 documents, not for hundreds.

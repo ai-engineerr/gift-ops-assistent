@@ -37,19 +37,32 @@ KNOWN = f"{WEEK} {' '.join(tools.BUILDINGS)}"  # facts from the system prompt th
 
 # ---------------------------------------------------------------- work-order consent
 
-_VERB = r"(?:raise|create|open|log|file|submit|issue|make|place|generate|send|book)"
-_WO = r"(?:work[- ]?orders?|tickets?|\bWO\b)"
-_ASK = re.compile(rf"\b{_VERB}\s+(?:me\s+)?(?:(?:a|an|the|that|this|one|another|new|those|both|P[1-3])\b.{{0,60}}?{_WO}|{_WO})", re.I)
-_PRONOUN = re.compile(rf"\b{_VERB}\s+(?:it|one|that|this|them)\b", re.I)
-_CONFIRM = re.compile(r"^\W*(?:ok(?:ay)?|yes|yep|yeah|sure|please|go ahead|do it|do that|proceed|confirmed?)\b", re.I)
-_NEGATED = re.compile(rf"\b(?:don'?t|do not|never|not|without|no need to|hold off)\b[^.,;!?]{{0,30}}(?:\b{_VERB}|{_WO})|^\W*no\b", re.I)
+NOT_CREATED = " No new work order was created."  # our own note, so it must not read as an offer next turn
+
+_VERB = r"(?:raise|create|open|log|file|submit|issue|make|place|generate|send(?!\s+me)|book)"
+_WO = r"(?:work[- ]?orders?|tickets?|WO)\b(?!\s+(?:count|list|summary|report|numbers?|status|process|details))"
+_BUILDING = r"(?:GIFT-\w+|tower \d|data cent(?:re|er)(?: \d)?|riverfront(?: residences)?)"
+# What may come before the verb in an instruction. "The team will raise it" and "how to raise one" do not fit.
+_LEAD = (r"\W*(?:(?:ok(?:ay)?|yes|yep|yeah|sure|please|kindly|hi|hello|so|and|then|also|now|just|go ahead(?: and)?|if (?:so|needed|yes)"
+         r"|(?:can|could|would|will) you|(?:I|we)(?: would|'d)? (?:want|need|like)(?: you)? to|let's)\b\W*)*")
+_ASK = re.compile(rf"{_LEAD}(?:{_VERB}\s+(?:me\s+)?(?:(?:a|an|the|that|this|one|another|new|those|both|P[1-3])\b"
+                  rf"(?:(?!\b(?:of|about|on|list|summary|report|count)\b).){{0,60}}?)?\b{_WO}"
+                  rf"|(?:I|we) (?:need|want|would like) (?:a|an|another)\b(?: new)?(?: P[1-3])? {_WO})", re.I)
+_PRONOUN = re.compile(rf"{_LEAD}(?:raise|create|log|submit|issue)\s+(?:it|one|that|this|them)\b", re.I)
+# The whole sentence must be the confirmation: "yes please" counts, "please tell me ..." does not.
+_CONFIRM = re.compile(r"\W*(?:(?:ok(?:ay)?|please|P[1-3])\W+)*(?:yes|yep|yeah|sure|go ahead|do it|do that|please do|proceed|confirmed?)"
+                      rf"(?:\W+(?:yes|please|now|go ahead|do it|do that|proceed|with (?:it|that)|P[1-3]|for (?:the )?{_BUILDING}))*\W*", re.I)
+_NEGATED = re.compile(rf"\b(?:don'?t|do not|never|not|without|no need to|hold off)\b[^.,;!?]{{0,30}}(?:\b{_VERB}|\b{_WO})|^\W*no\b", re.I)
 _QUESTION = re.compile(r"^\W*(?:should|do|does|did|would(?! you)|is|are|was|were|has|have|who|what|which|when|why|how)\b"
-                       r"|\bwhether\b|\bshould (?:we|i)\b", re.I)
-_SHOW_OPEN = re.compile(rf"\b(?:show|list|see|view|any|all)\b.{{0,20}}\bopen\s+{_WO}", re.I)
+                       r"|\bwhether\b|\bhow to\b|\bshould (?:we|i)\b", re.I)
+_VIEW = re.compile(r"\b(?:open|place|send)\s+(?:the\s+)?work[- ]?orders\b", re.I)
+_SOMEONE_ELSE = re.compile(r"^\W*(?:(?:I|we|they|he|she)(?:'ll| will| can| am| was| were|'m|'re)|the team|someone)\b", re.I)
 
 
 def asks_for_work_order(message, last_answer=""):
-    """Did the operator ask for a work order in this message? Decided in code, and fails closed.
+    """Did the operator tell us to raise a work order in this message? Decided in code, and fails closed.
+
+    Some clause must be an instruction to raise one, or a whole sentence must confirm an earlier offer.
 
     ponytail: English keyword rules. A wrong "no" costs one more message from the operator; a wrong
     "yes" still needs the model to call the tool. Replace with a confirm button once there is a UI.
@@ -57,12 +70,15 @@ def asks_for_work_order(message, last_answer=""):
     message = message.replace("’", "'")
     if _NEGATED.search(message):
         return False
-    pending = bool(re.search(_WO, last_answer, re.I))
+    pending = bool(re.search(rf"\b{_WO}", last_answer.replace(NOT_CREATED, ""), re.I))
     for s in re.split(r"(?<=[.!?;])\s+|\n", message):
-        if _QUESTION.search(s) or _SHOW_OPEN.search(s):
+        if _QUESTION.search(s) or _VIEW.search(s) or _SOMEONE_ELSE.search(s):
             continue
-        if _ASK.search(s) or (pending and (_PRONOUN.search(s) or _CONFIRM.search(s))):
+        if pending and _CONFIRM.fullmatch(s):
             return True
+        for clause in re.split(r",|\b(?:and|then)\b", s):
+            if _ASK.match(clause) or (pending and _PRONOUN.match(clause)):
+                return True
     return False
 
 
@@ -262,7 +278,7 @@ def run_turn(llm, store, session_id, message):
             {(d.month, d.day) for d in (tools.FIRST_DAY, tools.LAST_DAY)} <= extract(answer)["date"]):
         answer += f" Note: data covers only {WEEK}, so part of the period you asked about is missing."
     if ctx.may_create_work_order and not any(c["name"] == "create_work_order" for c in calls):
-        answer += " No new work order was created."
+        answer += NOT_CREATED
     turn.append({"role": "assistant", "content": answer})
     store.add_turn(session_id, turn)
     return {"answer": answer, "tool_calls": calls}

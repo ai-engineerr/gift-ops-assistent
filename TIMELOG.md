@@ -9,15 +9,16 @@ All on 26 December 2026, IST. The build was done in one Claude Code session; tim
 | 15:08 to 15:36 | 28 min | Ran real questions, fixed what broke, repeated (see below) |
 | 15:36 to 16:25 | 49 min | Compared 4 models; built the containers and started them from nothing |
 | 16:25 to 16:51 | 26 min | Switched to Granite 4.1 3B, fixed what its answers showed, final container runs, transcript, README |
-| 17:33 to 17:51 | 18 min | Demo video. Recording it exposed one more bug, listed last below; fixed it and reran the transcript |
+| 17:33 to 17:51 | 18 min | Demo video. Recording it exposed one more bug, the "SOP-defined" one below; fixed it and reran the transcript |
+| 17:55 to 18:04 | 9 min | Found and fixed a hole in work-order consent, reran all questions, drew the architecture diagram |
 
-**Total: 2 h 11 min** of session time. Work done outside the session is not included.
+**Total: 2 h 20 min** of session time. Work done outside the session is not included.
 
 Much of the middle was waiting for model downloads and CPU inference.
 
 ## What real runs changed
 
-Each of these came from a wrong or rejected answer, not from planning.
+Each of these came from a wrong or rejected answer, not from planning, except the last, which came from reviewing the code.
 
 | Seen | Fixed by |
 | --- | --- |
@@ -33,3 +34,4 @@ Each of these came from a wrong or rejected answer, not from planning.
 | A correct answer rejected for naming real building IDs | IDs from the system prompt count as known |
 | "It was not 15" rejected, then "the SOP limit of 15" let through | Operator numbers may be denied, but not in a sentence about limits |
 | "SOP-defined limit" rejected as if it were an invented SOP ID | An ID must contain a digit |
+| "Please tell me..." after an offer counted as consent, so an unrequested work order was possible (found by code review) | Consent needs an instruction or a plain yes, not a mention |
