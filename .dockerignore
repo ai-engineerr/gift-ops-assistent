@@ -1,0 +1,7 @@
+.git
+__pycache__
+state
+*.md
+!data/**/*.md
+.venv
+evals
