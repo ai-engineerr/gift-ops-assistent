@@ -2,14 +2,16 @@
 
 All on 26 December 2026, IST. The build was done in one Claude Code session; times come from its timestamps.
 
-| Time | Work |
-| --- | --- |
-| 14:57 to 15:01 | Read the brief and the data; found the planted incidents and the decoys; shortlisted models by true parameter count |
-| 15:01 to 15:08 | Tools, SQLite store, agent loop, grounding check, API, first tests |
-| 15:08 to 15:40 | Ran real questions, fixed what broke, repeated (see below) |
-| 15:40 to 16:22 | Compared 4 models on identical code; built the containers and tested a first start from nothing |
-| 16:22 to 16:52 | Switched to Granite 4.1 3B, fixed what its answers showed, final container runs, transcript, README |
-| From 17:30 | Demo recording. It exposed one more bug, listed last below; fixed it and reran the transcript |
+| Time | Length | Work |
+| --- | --- | --- |
+| 14:58 to 15:01 | 3 min | Read the brief and the data; found the planted incidents and the decoys; shortlisted models by true parameter count |
+| 15:01 to 15:08 | 7 min | Tools, SQLite store, agent loop, grounding check, API, first tests |
+| 15:08 to 15:36 | 28 min | Ran real questions, fixed what broke, repeated (see below) |
+| 15:36 to 16:25 | 49 min | Compared 4 models; built the containers and started them from nothing |
+| 16:25 to 16:51 | 26 min | Switched to Granite 4.1 3B, fixed what its answers showed, final container runs, transcript, README |
+| 17:33 to 17:51 | 18 min | Demo video. Recording it exposed one more bug, listed last below; fixed it and reran the transcript |
+
+**Total: 2 h 11 min** of session time. Work done outside the session is not included.
 
 Much of the middle was waiting for model downloads and CPU inference.
 

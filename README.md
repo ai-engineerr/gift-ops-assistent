@@ -10,6 +10,8 @@ You:  What does our SOP say we should do about it?
 You:  OK, go ahead and raise the work order.
 ```
 
+**[Watch the demo](demo/gift-ops-demo.mp4)** (3 min, synthetic narration, [subtitles](demo/gift-ops-demo.srt)).
+
 All 10 sample queries, with full requests and responses, are in [transcript.md](transcript.md).
 
 ## Run it
@@ -107,7 +109,7 @@ The prompt asks the model not to create orders unprompted, but the server does n
 
 ## Model choice
 
-**Granite 4.1 3B** (IBM, Q4_K_M, `granite4.1:3b`): 3.40B parameters, Apache 2.0, 2.1 GB, built for tool calling. I compared four shortlisted models, on CPU only. The code was the same, except that Granite was rerun after a fix for the non-breaking hyphens it writes, which hardly affects the others:
+**Granite 4.1 3B** (IBM, Q4_K_M, `granite4.1:3b`): 3.40B parameters, Apache 2.0, 2.1 GB, built for tool calling. Four shortlisted models were compared, on CPU only. The code was the same, except that Granite was rerun after a fix for the non-breaking hyphens it writes, which hardly affects the others:
 
 | Model | Parameters | 10 samples | 20 reworded | 10 unseen | Average per question |
 | --- | --- | --- | --- | --- | --- |
@@ -116,8 +118,8 @@ The prompt asks the model not to create orders unprompted, but the server does n
 | Qwen3.5 2B | 1.88B | 9 | 14 | not run | 16 s |
 | Qwen2.5 3B | 3.09B | 7 | 14 | not run | 8 s |
 
-- **The unseen questions decided it.** I had fixed bugs against the first two sets while running Qwen3, so its 20 out of 20 flatters it. The last 10 were new to both models. They were scored by reading the answers; the other sets are scored by `evals/run.py`. These are small samples, so treat the gap as an indication, not proof.
-- **Qwen3 "4B" is really 4.02B**, slightly over a strict reading of the limit. `qwen3.5:4b` is 4.2B, so I ruled it out.
+- **The unseen questions decided it.** Bugs had already been fixed against the first two sets while running Qwen3, so its 20 out of 20 flatters it. The last 10 were new to both models. Claude Code scored them by reading the answers; the other sets are scored by `evals/run.py`. These are small samples, so treat the gap as an indication, not proof.
+- **Qwen3 "4B" is really 4.02B**, slightly over a strict reading of the limit. `qwen3.5:4b` is 4.2B, so it was ruled out.
 - **Qwen2.5 3B is fastest**, but skips steps and has a research-only licence.
 
 Speed was measured on an i9-14900HX. A typical laptop will be slower, perhaps by 2 to 3 times (an estimate, not measured).
@@ -138,7 +140,7 @@ There is no LLM-written summary. On a CPU it would add seconds to each turn and 
 
 - **Data centre water breaks the leak SOP all week.** Its flow never drops below 1.36 kl/h, and SOP-W01 exempts only residential buildings. Read literally, that is a P1 every night. The tool reports it with a caution that it may be normal base load. The SOP probably needs a data-centre exemption.
 - **Two spikes need no work order:** chilled water at Tower 2 (8.4 °C for one hour on 8 December) and PM2.5 at Tower 1 (88 µg/m³ for one hour on 9 December).
-- **Interpretations I chose:** each reading covers the hour after its timestamp, so "00:00 to 06:00" means the readings from 00:00 to 05:00. Tower 1's 45% baseline uses all weekday daytime hours in the file.
+- **Interpretations used:** each reading covers the hour after its timestamp, so "00:00 to 06:00" means the readings from 00:00 to 05:00. Tower 1's 45% baseline uses all weekday daytime hours in the file.
 
 ## Known limitations
 
@@ -162,4 +164,4 @@ There is no LLM-written summary. On a CPU it would add seconds to each turn and 
 
 ## How AI tools were used
 
-This project was built with Claude Code (Claude Opus 5.6). It analysed the starter data and wrote the code, tests, evals and this README from the assignment brief. The model comparison and transcript come from real runs on a laptop. See [TIMELOG.md](TIMELOG.md) for how the time was spent.
+This project was built with Claude Code (Claude Opus 5.6). It analysed the starter data and wrote the code, tests, evals, demo video and this README from the assignment brief. The model comparison and transcript come from real runs on a laptop. See [TIMELOG.md](TIMELOG.md) for how the time was spent.

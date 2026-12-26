@@ -5,3 +5,4 @@ state
 !data/**/*.md
 .venv
 evals
+demo
